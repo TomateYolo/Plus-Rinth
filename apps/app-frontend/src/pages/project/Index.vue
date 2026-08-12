@@ -454,7 +454,11 @@ const projectGalleryHref = computed(() => buildProjectHref(`/project/${route.par
 
 const projectBrowseBackUrl = computed(() => {
 	const browsePath = route.query.b
-	if (typeof browsePath === 'string' && browsePath.startsWith('/browse/')) return browsePath
+	if (
+		typeof browsePath === 'string' &&
+		(browsePath.startsWith('/browse/') || browsePath.startsWith('/cart'))
+	)
+		return browsePath
 	const type = data.value?.project_type ? `${data.value.project_type}` : 'mod'
 	return buildBrowseHref(`/browse/${type}`)
 })

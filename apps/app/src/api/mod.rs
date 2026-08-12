@@ -23,6 +23,9 @@ mod ads_occlusion_macos;
 #[cfg(windows)]
 mod ads_occlusion_windows;
 pub mod cache;
+pub mod custom_categories;
+pub mod extensions;
+pub mod favorites;
 pub mod files;
 pub mod friends;
 pub mod worlds;

@@ -13,6 +13,7 @@ import {
 	ChangeSkinIcon,
 	CompassIcon,
 	ExternalIcon,
+	HeartIcon,
 	HomeIcon,
 	LeftArrowIcon,
 	LibraryIcon,
@@ -20,6 +21,7 @@ import {
 	LogOutIcon,
 	NewspaperIcon,
 	NotepadTextIcon,
+	PlugIcon,
 	PlusIcon,
 	RefreshCwIcon,
 	RightArrowIcon,
@@ -67,7 +69,7 @@ import { $fetch } from 'ofetch'
 import { computed, onMounted, onUnmounted, provide, ref, watch } from 'vue'
 import { RouterView, useRoute, useRouter } from 'vue-router'
 
-import ModrinthAppLogo from '@/assets/modrinth_app.svg?component'
+import PlusRinthLogo from '@/assets/plus_rinth_logo.png'
 import AccountsCard from '@/components/ui/AccountsCard.vue'
 import AppActionBar from '@/components/ui/AppActionBar.vue'
 import Breadcrumbs from '@/components/ui/Breadcrumbs.vue'
@@ -127,11 +129,18 @@ import {
 	provideAppUpdateDownloadProgress,
 	subscribeToDownloadProgress,
 } from '@/providers/download-progress.ts'
+import { createFavorites, provideFavorites } from '@/providers/favorites'
+import {
+	createInstanceInstallQueue,
+	provideInstanceInstallQueue,
+} from '@/providers/instance-install-queue'
 import { createServerInstall, provideServerInstall } from '@/providers/server-install'
 import { setupProviders } from '@/providers/setup'
 import { setupAuthProvider } from '@/providers/setup/auth'
 import { setupLoadingStateProvider } from '@/providers/setup/loading-state'
 import { useError } from '@/store/error.js'
+import { useExtensionsStore } from '@/store/extensions'
+import { usePluginsStore } from '@/store/plugins'
 import { useTheming } from '@/store/state'
 
 import { generateSkinPreviews } from './helpers/rendering/batch-skin-renderer'
@@ -140,6 +149,8 @@ import { AppNotificationManager } from './providers/app-notifications'
 import { AppPopupNotificationManager } from './providers/app-popup-notifications'
 
 const themeStore = useTheming()
+const pluginsStore = usePluginsStore()
+const extensionsStore = useExtensionsStore()
 const router = useRouter()
 const route = useRoute()
 const APP_LEFT_NAV_WIDTH = '4rem'
@@ -332,6 +343,14 @@ const messages = defineMessages({
 		defaultMessage:
 			'Minecraft authentication servers may be down right now. Check your internet connection and try again later.',
 	},
+	favoritesNavTooltip: {
+		id: 'app.nav.favorites',
+		defaultMessage: 'Favorites',
+	},
+	pluginsNavTooltip: {
+		id: 'app.nav.plugins',
+		defaultMessage: 'Plugins',
+	},
 })
 
 async function setupApp() {
@@ -356,9 +375,12 @@ async function setupApp() {
 		i18n.global.locale.value = locale
 	}
 
-	if (default_page === 'Library') {
+	if (default_page === 'Library' && route.path === '/') {
 		await router.push('/library')
 	}
+
+	// A broken plugin must never prevent the app itself from starting.
+	await extensionsStore.loadAll().catch((err) => console.error('Failed to load plugins', err))
 
 	os.value = await getOS()
 	const dev = await isDev()
@@ -624,6 +646,12 @@ const {
 
 const serverInstall = createServerInstall({ router, handleError, popupNotificationManager })
 provideServerInstall(serverInstall)
+
+const instanceInstallQueue = createInstanceInstallQueue()
+provideInstanceInstallQueue(instanceInstallQueue)
+
+const favorites = createFavorites()
+provideFavorites(favorites)
 const {
 	setInstallToPlayModal: setServerInstallToPlayModal,
 	setUpdateToPlayModal: setServerUpdateToPlayModal,
@@ -1433,6 +1461,13 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 			>
 				<CompassIcon />
 			</NavButton>
+			<NavButton
+				v-if="pluginsStore.isFeatureEnabled('favorites')"
+				v-tooltip.right="formatMessage(messages.favoritesNavTooltip)"
+				to="/favorites"
+			>
+				<HeartIcon />
+			</NavButton>
 			<NavButton v-tooltip.right="'Skin selector'" to="/skins">
 				<ChangeSkinIcon />
 			</NavButton>
@@ -1469,6 +1504,21 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 				<PlusIcon />
 			</NavButton>
 			<div class="flex flex-grow"></div>
+			<NavButton
+				v-tooltip.right="formatMessage(messages.pluginsNavTooltip)"
+				to="/plugins"
+				:is-subpage="(r) => r.path.startsWith('/plugins')"
+			>
+				<PlugIcon />
+			</NavButton>
+			<NavButton
+				v-for="entry in extensionsStore.navEntries"
+				:key="entry.extensionId + entry.path"
+				v-tooltip.right="entry.navLabel"
+				:to="entry.path"
+			>
+				<PlugIcon />
+			</NavButton>
 			<NavButton
 				v-tooltip.right="formatMessage(commonMessages.settingsLabel)"
 				:to="() => $refs.settingsModal.show()"
@@ -1512,7 +1562,11 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 		</div>
 		<div data-tauri-drag-region class="app-grid-statusbar bg-bg-raised h-[--top-bar-height] flex">
 			<div data-tauri-drag-region class="flex min-w-0 flex-1 overflow-hidden p-3">
-				<ModrinthAppLogo class="h-full w-auto shrink-0 text-contrast pointer-events-none" />
+				<img
+					:src="PlusRinthLogo"
+					alt="Plus-rinth"
+					class="h-full w-auto shrink-0 pointer-events-none object-contain"
+				/>
 				<div data-tauri-drag-region class="flex shrink-0 items-center gap-1 ml-3">
 					<button
 						class="cursor-pointer p-0 m-0 text-contrast border-none outline-none bg-button-bg rounded-full flex items-center justify-center w-6 h-6 hover:brightness-75 transition-all"

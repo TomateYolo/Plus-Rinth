@@ -1,7 +1,7 @@
 use crate::state::{
-    CacheBehaviour, ContentFile, ContentItem, ContentSet, Dependency,
-    InstanceInstallCandidate, InstanceInstallTarget, LinkedModpackInfo,
-    ProjectType, State,
+    CacheBehaviour, ContentCategoryHistoryEntry, ContentFile, ContentItem,
+    ContentSet, Dependency, InstanceInstallCandidate, InstanceInstallTarget,
+    LinkedModpackInfo, ProjectType, State,
 };
 use dashmap::DashMap;
 
@@ -100,6 +100,34 @@ pub async fn get_dependencies_as_content_items(
         cache_behaviour,
         &state.pool,
         &state.api_semaphore,
+    )
+    .await
+}
+
+#[tracing::instrument]
+pub async fn get_content_category_history(
+    instance_id: &str,
+) -> crate::Result<Vec<ContentCategoryHistoryEntry>> {
+    let state = State::get().await?;
+    crate::state::get_content_category_history(instance_id, &state.pool).await
+}
+
+#[tracing::instrument]
+pub async fn upsert_content_category_history(
+    instance_id: &str,
+    project_id: &str,
+    categories: Vec<String>,
+    version_number: Option<String>,
+    file_hash: Option<String>,
+) -> crate::Result<()> {
+    let state = State::get().await?;
+    crate::state::upsert_content_category_history(
+        instance_id,
+        project_id,
+        categories,
+        version_number,
+        file_hash,
+        &state.pool,
     )
     .await
 }

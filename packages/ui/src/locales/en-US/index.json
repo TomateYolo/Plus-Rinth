@@ -551,6 +551,111 @@
   "content.page-layout.busy-description": {
     "defaultMessage": "Please wait for the operation to complete before editing content."
   },
+  "content.page-layout.category-label.adventure": {
+    "defaultMessage": "Adventure"
+  },
+  "content.page-layout.category-label.cursed": {
+    "defaultMessage": "Fun / Cursed"
+  },
+  "content.page-layout.category-label.decoration": {
+    "defaultMessage": "Decoration"
+  },
+  "content.page-layout.category-label.economy": {
+    "defaultMessage": "Economy"
+  },
+  "content.page-layout.category-label.equipment": {
+    "defaultMessage": "Equipment"
+  },
+  "content.page-layout.category-label.food": {
+    "defaultMessage": "Food"
+  },
+  "content.page-layout.category-label.game-mechanics": {
+    "defaultMessage": "Game Mechanics"
+  },
+  "content.page-layout.category-label.library": {
+    "defaultMessage": "Libraries (dependencies)"
+  },
+  "content.page-layout.category-label.magic": {
+    "defaultMessage": "Magic"
+  },
+  "content.page-layout.category-label.management": {
+    "defaultMessage": "Management"
+  },
+  "content.page-layout.category-label.minigame": {
+    "defaultMessage": "Minigames"
+  },
+  "content.page-layout.category-label.mobs": {
+    "defaultMessage": "Mobs / Bosses"
+  },
+  "content.page-layout.category-label.optimization": {
+    "defaultMessage": "Optimization"
+  },
+  "content.page-layout.category-label.social": {
+    "defaultMessage": "Social"
+  },
+  "content.page-layout.category-label.storage": {
+    "defaultMessage": "Storage"
+  },
+  "content.page-layout.category-label.technology": {
+    "defaultMessage": "Technology"
+  },
+  "content.page-layout.category-label.transportation": {
+    "defaultMessage": "Transportation"
+  },
+  "content.page-layout.category-label.utility": {
+    "defaultMessage": "Utility"
+  },
+  "content.page-layout.category-label.worldgen": {
+    "defaultMessage": "World / Structures"
+  },
+  "content.page-layout.category-view.all-categories": {
+    "defaultMessage": "All categories"
+  },
+  "content.page-layout.category-view.environment.both": {
+    "defaultMessage": "Client & Server"
+  },
+  "content.page-layout.category-view.environment.client": {
+    "defaultMessage": "Client"
+  },
+  "content.page-layout.category-view.toggle": {
+    "defaultMessage": "Sort by category"
+  },
+  "content.page-layout.category-view.uncategorized": {
+    "defaultMessage": "Uncategorized"
+  },
+  "content.page-layout.custom-categories.check-mods-to-file": {
+    "defaultMessage": "Check the mods to file under \"{name}\":"
+  },
+  "content.page-layout.custom-categories.create-button": {
+    "defaultMessage": "Create"
+  },
+  "content.page-layout.custom-categories.create-heading": {
+    "defaultMessage": "Create a category"
+  },
+  "content.page-layout.custom-categories.delete-tooltip": {
+    "defaultMessage": "Delete category"
+  },
+  "content.page-layout.custom-categories.empty-description": {
+    "defaultMessage": "Create your first category above to start organizing your mods."
+  },
+  "content.page-layout.custom-categories.empty-heading": {
+    "defaultMessage": "No custom categories yet"
+  },
+  "content.page-layout.custom-categories.empty-members": {
+    "defaultMessage": "No mods yet — click \"Edit\" to add some."
+  },
+  "content.page-layout.custom-categories.members-heading": {
+    "defaultMessage": "In \"{name}\" ({count})"
+  },
+  "content.page-layout.custom-categories.name-placeholder": {
+    "defaultMessage": "E.g. Mods for friends"
+  },
+  "content.page-layout.custom-categories.search-mod-placeholder": {
+    "defaultMessage": "Search a mod..."
+  },
+  "content.page-layout.custom-categories.toggle": {
+    "defaultMessage": "My categories"
+  },
   "content.page-layout.empty.hint": {
     "defaultMessage": "Browse or upload {contentType} to get started"
   },
@@ -571,6 +676,9 @@
   },
   "content.page-layout.no-content-found": {
     "defaultMessage": "No content found."
+  },
+  "content.page-layout.normal-view": {
+    "defaultMessage": "Normal view"
   },
   "content.page-layout.please-wait": {
     "defaultMessage": "Please wait"

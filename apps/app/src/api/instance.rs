@@ -6,8 +6,8 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use theseus::DownloadReason;
 use theseus::data::{
-    AppliedContentSetPatch, ContentItem, Dependency,
-    EditInstance as CoreEditInstance, InstanceInstallCandidate,
+    AppliedContentSetPatch, ContentCategoryHistoryEntry, ContentItem,
+    Dependency, EditInstance as CoreEditInstance, InstanceInstallCandidate,
     InstanceInstallTarget, InstanceLaunchOverridesPatch,
     InstanceLink as CoreInstanceLink, InstanceMetadata, LinkedModpackInfo,
 };
@@ -31,6 +31,8 @@ pub fn init<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
             instance_get_dependencies_as_content_items,
             instance_get_linked_modpack_info,
             instance_get_linked_modpack_content,
+            instance_get_content_category_history,
+            instance_upsert_content_category_history,
             instance_get_optimal_jre_key,
             instance_get_full_path,
             instance_get_mod_full_path,
@@ -505,6 +507,31 @@ pub async fn instance_get_linked_modpack_info(
         )
         .await?,
     )
+}
+
+#[tauri::command]
+pub async fn instance_get_content_category_history(
+    instance_id: &str,
+) -> Result<Vec<ContentCategoryHistoryEntry>> {
+    Ok(theseus::instance::get_content_category_history(instance_id).await?)
+}
+
+#[tauri::command]
+pub async fn instance_upsert_content_category_history(
+    instance_id: &str,
+    project_id: &str,
+    categories: Vec<String>,
+    version_number: Option<String>,
+    file_hash: Option<String>,
+) -> Result<()> {
+    Ok(theseus::instance::upsert_content_category_history(
+        instance_id,
+        project_id,
+        categories,
+        version_number,
+        file_hash,
+    )
+    .await?)
 }
 
 #[tauri::command]

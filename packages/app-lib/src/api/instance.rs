@@ -10,10 +10,11 @@ mod projects;
 mod run;
 
 pub use self::content::{
-    get_content_items, get_dependencies_as_content_items,
-    get_install_candidates, get_installed_project_ids,
-    get_linked_modpack_content, get_linked_modpack_info, get_projects,
-    list_content_sets, sync_content_files,
+    get_content_category_history, get_content_items,
+    get_dependencies_as_content_items, get_install_candidates,
+    get_installed_project_ids, get_linked_modpack_content,
+    get_linked_modpack_info, get_projects, list_content_sets,
+    sync_content_files, upsert_content_category_history,
 };
 pub use self::export_mrpack::{
     create_mrpack_json, export_mrpack, get_pack_export_candidates,

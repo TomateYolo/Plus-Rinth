@@ -112,6 +112,41 @@ export async function get_linked_modpack_content(
 	})
 }
 
+// A locally recorded category history entry for a project installed on an instance
+export interface ContentCategoryHistoryEntry {
+	instance_id: string
+	project_id: string
+	categories: string[]
+	version_number: string | null
+	file_hash: string | null
+	updated_at: string
+}
+
+// Get the locally recorded category history for all projects on an instance
+export async function get_content_category_history(
+	instanceId: string,
+): Promise<ContentCategoryHistoryEntry[]> {
+	return await invoke('plugin:instance|instance_get_content_category_history', { instanceId })
+}
+
+// Record (or update) the categories known for a project on an instance,
+// so "Vue par catégorie" can display them without depending on install-time data
+export async function upsert_content_category_history(
+	instanceId: string,
+	projectId: string,
+	categories: string[],
+	versionNumber?: string | null,
+	fileHash?: string | null,
+): Promise<void> {
+	return await invoke('plugin:instance|instance_upsert_content_category_history', {
+		instanceId,
+		projectId,
+		categories,
+		versionNumber: versionNumber ?? null,
+		fileHash: fileHash ?? null,
+	})
+}
+
 // Convert a list of dependencies into ContentItems with rich metadata
 export async function get_dependencies_as_content_items(
 	dependencies: Labrinth.Versions.v3.Dependency[],

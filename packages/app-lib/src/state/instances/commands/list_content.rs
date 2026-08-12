@@ -9,10 +9,11 @@ use crate::state::instances::{
     InstanceInstallCandidate, InstanceInstallTarget, InstanceLink,
 };
 use crate::state::{
-    CacheBehaviour, CachedEntry, CachedFile, ContentFile, ContentItem,
-    ContentItemOwner, ContentItemProject, ContentItemVersion, Dependency,
-    LinkedModpackInfo, ModLoader, Organization, OwnerType, Project,
-    ProjectType, ReleaseChannel, TeamMember, Version,
+    CacheBehaviour, CachedEntry, CachedFile, ContentCategoryHistoryEntry,
+    ContentFile, ContentItem, ContentItemOwner, ContentItemProject,
+    ContentItemVersion, Dependency, LinkedModpackInfo, ModLoader,
+    Organization, OwnerType, Project, ProjectType, ReleaseChannel, TeamMember,
+    Version,
 };
 use crate::util::fetch::{
     DownloadMeta, DownloadReason, FetchSemaphore, fetch_mirrors, sha1_async,
@@ -534,6 +535,33 @@ pub(crate) async fn dependencies_to_content_items(
     sort_content_items(&mut items);
 
     Ok(items)
+}
+
+pub(crate) async fn get_content_category_history(
+    instance_id: &str,
+    pool: &SqlitePool,
+) -> crate::Result<Vec<ContentCategoryHistoryEntry>> {
+    sqlite::content_rows::get_content_categories_for_instance(instance_id, pool)
+        .await
+}
+
+pub(crate) async fn upsert_content_category_history(
+    instance_id: &str,
+    project_id: &str,
+    categories: Vec<String>,
+    version_number: Option<String>,
+    file_hash: Option<String>,
+    pool: &SqlitePool,
+) -> crate::Result<()> {
+    sqlite::content_rows::upsert_content_category(
+        instance_id,
+        project_id,
+        &categories,
+        version_number.as_deref(),
+        file_hash.as_deref(),
+        pool,
+    )
+    .await
 }
 
 async fn resolve_content_scope_with_instance(

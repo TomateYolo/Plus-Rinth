@@ -29,6 +29,31 @@ export default new createRouter({
 			},
 		},
 		{
+			path: '/favorites',
+			name: 'Favorites',
+			component: Pages.Favorites,
+			meta: {
+				breadcrumb: [{ name: 'Favoris' }],
+			},
+		},
+		{
+			path: '/plugins',
+			name: 'Plugins',
+			component: Pages.Plugins,
+			meta: {
+				breadcrumb: [{ name: 'Plugins' }],
+			},
+		},
+		{
+			path: '/plugins/:id',
+			name: 'PluginDetail',
+			component: Pages.PluginDetail,
+			props: true,
+			meta: {
+				breadcrumb: [{ name: 'Plugins', link: '/plugins' }, { name: '?Plugin' }],
+			},
+		},
+		{
 			path: '/hosting/manage/',
 			name: 'Servers',
 			component: Pages.Servers,

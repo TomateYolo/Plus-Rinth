@@ -66,6 +66,7 @@ Each project may have its own file with detailed instructions:
 
 - [`apps/labrinth/AGENTS.md`](apps/labrinth/AGENTS.md) — Backend API
 - [`apps/frontend/CLAUDE.md`](apps/frontend/CLAUDE.md) - Frontend Website
+- [`PLUGINS.md`](PLUGINS.md) — Desktop app external plugin/extension loader (Plus-Rinth fork)
 
 ## Code Guidelines
 

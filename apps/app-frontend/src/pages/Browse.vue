@@ -5,6 +5,7 @@ import {
 	ClipboardCopyIcon,
 	ExternalIcon,
 	GlobeIcon,
+	HeartIcon,
 	PlusIcon,
 	SpinnerIcon,
 } from '@modrinth/assets'
@@ -35,6 +36,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import type { LocationQuery } from 'vue-router'
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
 
+import CartModal from '@/components/ui/CartModal.vue'
 import ContextMenu from '@/components/ui/ContextMenu.vue'
 import { useAppServerBrowse } from '@/composables/browse/use-app-server-browse'
 import {
@@ -53,12 +55,15 @@ import { get as getSettings, set as setSettings } from '@/helpers/settings.ts'
 import { get_categories, get_game_versions, get_loaders } from '@/helpers/tags'
 import { get_instance_worlds } from '@/helpers/worlds'
 import { injectContentInstall } from '@/providers/content-install'
+import { injectFavorites } from '@/providers/favorites'
+import { injectInstanceInstallQueue } from '@/providers/instance-install-queue'
 import { injectServerInstall } from '@/providers/server-install'
 import {
 	createServerInstallContent,
 	provideServerInstallContent,
 } from '@/providers/setup/server-install-content'
 import { useBreadcrumbs } from '@/store/breadcrumbs'
+import { usePluginsStore } from '@/store/plugins'
 import { useTheming } from '@/store/state'
 
 const { handleError } = injectNotificationManager()
@@ -66,6 +71,17 @@ const { formatMessage } = useVIntl()
 const { installingServerProjects, playServerProject, showAddServerToInstanceModal } =
 	injectServerInstall()
 const { install: installVersion } = injectContentInstall()
+const instanceInstallQueue = injectInstanceInstallQueue()
+const favorites = injectFavorites()
+const pluginsStore = usePluginsStore()
+const favoritesEnabled = pluginsStore.isFeatureEnabled('favorites')
+const cartFeatureEnabled = pluginsStore.isFeatureEnabled('cart')
+const cartModeEnabled = ref(false)
+const cartModalRef = ref<InstanceType<typeof CartModal>>()
+
+function openCartModal() {
+	cartModalRef.value?.show()
+}
 const queryClient = useQueryClient()
 const debugLog = useDebugLogger('Browse')
 
@@ -144,6 +160,7 @@ type Instance = {
 }
 
 const instance: Ref<Instance | null> = ref(null)
+watch(instance, (value) => instanceInstallQueue.setInstance(value?.id ?? null), { immediate: true })
 const installedProjectIds: Ref<string[] | null> = ref(null)
 const instanceHideInstalled = ref(false)
 const newlyInstalled = ref<string[]>([])
@@ -444,6 +461,26 @@ const messages = defineMessages({
 	syncFilterButton: {
 		id: 'search.filter.locked.instance.sync',
 		defaultMessage: 'Sync with instance',
+	},
+	removeFromFavorites: {
+		id: 'app.browse.remove-from-favorites',
+		defaultMessage: 'Remove from favorites',
+	},
+	addToFavorites: {
+		id: 'app.browse.add-to-favorites',
+		defaultMessage: 'Add to favorites',
+	},
+	cartModeToggle: {
+		id: 'app.browse.cart-mode-toggle',
+		defaultMessage: 'Cart mode: {enabled, select, true {on} other {off}}',
+	},
+	cartQueuedCount: {
+		id: 'app.browse.cart-queued-count',
+		defaultMessage: 'Cart: {count, plural, one {# mod} other {# mods}} queued',
+	},
+	openCart: {
+		id: 'app.browse.open-cart',
+		defaultMessage: 'Open cart',
 	},
 })
 
@@ -799,6 +836,9 @@ function getCardActions(
 
 	const isModpack = projectResult.project_types?.includes('modpack')
 	const shouldUseInstallIcon = !!instance.value || isModpack
+	const canQueueForCart = cartModeEnabled.value && !!instance.value && !isModpack
+	const isQueuedForCart =
+		canQueueForCart && instanceInstallQueue.queuedProjectIds.value.has(projectResult.project_id)
 
 	return [
 		{
@@ -808,16 +848,42 @@ function getCardActions(
 					? messages.installingToServer
 					: isInstalled
 						? commonMessages.installedLabel
-						: shouldUseInstallIcon
-							? commonMessages.installButton
-							: messages.addToAnInstance,
+						: isQueuedForCart
+							? commonMessages.selectedLabel
+							: shouldUseInstallIcon
+								? commonMessages.installButton
+								: messages.addToAnInstance,
 			),
-			icon: isInstalling ? SpinnerIcon : isInstalled ? CheckIcon : PlusIcon,
+			icon: isInstalling ? SpinnerIcon : isInstalled || isQueuedForCart ? CheckIcon : PlusIcon,
 			iconClass: isInstalling ? 'animate-spin' : undefined,
 			disabled: isInstalled || isInstalling,
-			color: 'brand',
+			color: isQueuedForCart ? 'green' : 'brand',
 			type: 'outlined',
 			onClick: async () => {
+				if (isQueuedForCart) {
+					instanceInstallQueue.removeQueuedInstall(projectResult.project_id)
+					return
+				}
+
+				if (canQueueForCart) {
+					try {
+						await requestInstall({
+							project: projectResult,
+							contentType: currentProjectType as BrowseInstallContentType,
+							mode: 'queue',
+							selectedFilters: searchState.currentFilters.value,
+							providedFilters: combinedProvidedFilters.value,
+							overriddenProvidedFilterTypes: searchState.overriddenProvidedFilterTypes.value,
+							targetPreferences: getInstanceInstallTargetPreferences(currentProjectType),
+							getProjectVersions: getInstallProjectVersions,
+							queue: instanceInstallQueue.queue,
+						})
+					} catch (err) {
+						handleError(err as Error)
+					}
+					return
+				}
+
 				setProjectInstalling(projectResult.project_id, true)
 				try {
 					const selectedInstall = instance.value
@@ -854,6 +920,32 @@ function getCardActions(
 				}
 			},
 		},
+		...(favoritesEnabled
+			? [
+					{
+						key: 'favorite',
+						label: formatMessage(
+							favorites.isFavorite(projectResult.project_id)
+								? messages.removeFromFavorites
+								: messages.addToFavorites,
+						),
+						icon: HeartIcon,
+						iconClass: favorites.isFavorite(projectResult.project_id)
+							? 'fill-current text-red'
+							: '',
+						circular: true,
+						type: 'transparent',
+						onClick: () =>
+							favorites.toggleFavorite({
+								id: projectResult.project_id,
+								slug: projectResult.slug,
+								title: projectResult.title ?? projectResult.name,
+								icon_url: projectResult.icon_url,
+								categories: projectResult.categories,
+							}),
+					},
+				]
+			: []),
 	]
 }
 
@@ -1112,19 +1204,58 @@ provideBrowseManager({
 </script>
 
 <template>
-	<div class="flex flex-col gap-3 p-6">
-		<BrowsePageLayout>
-			<template #after>
-				<ContextMenu ref="contextMenuRef" @option-clicked="handleOptionsClick">
-					<template #open_link>
-						<GlobeIcon /> {{ formatMessage(commonMessages.openInModrinthButton) }} <ExternalIcon />
-					</template>
-					<template #copy_link>
-						<ClipboardCopyIcon /> {{ formatMessage(commonMessages.copyLinkButton) }}
-					</template>
-				</ContextMenu>
-			</template>
-		</BrowsePageLayout>
+	<div class="grid p-6">
+		<div class="flex flex-col gap-3 [grid-area:1/1]">
+			<BrowsePageLayout>
+				<template #after>
+					<ContextMenu ref="contextMenuRef" @option-clicked="handleOptionsClick">
+						<template #open_link>
+							<GlobeIcon /> {{ formatMessage(commonMessages.openInModrinthButton) }}
+							<ExternalIcon />
+						</template>
+						<template #copy_link>
+							<ClipboardCopyIcon /> {{ formatMessage(commonMessages.copyLinkButton) }}
+						</template>
+					</ContextMenu>
+				</template>
+			</BrowsePageLayout>
+		</div>
+		<div
+			v-if="instance && cartFeatureEnabled"
+			class="fixed top-[calc(var(--top-bar-height)+0.5rem)] right-[calc(var(--right-bar-width)+1.5rem)] z-30 flex items-center gap-2 rounded-lg bg-surface-1 p-2 shadow-md"
+		>
+			<button
+				class="cursor-pointer rounded-full border border-solid px-3 py-1.5 text-sm font-semibold"
+				:class="
+					cartModeEnabled
+						? 'border-green bg-brand-highlight text-brand'
+						: 'border-surface-5 bg-surface-4 text-primary'
+				"
+				@click="cartModeEnabled = !cartModeEnabled"
+			>
+				{{ formatMessage(messages.cartModeToggle, { enabled: cartModeEnabled }) }}
+			</button>
+			<span v-if="cartModeEnabled" class="text-sm text-secondary">
+				{{
+					formatMessage(messages.cartQueuedCount, { count: instanceInstallQueue.queuedCount.value })
+				}}
+			</span>
+			<button
+				v-if="cartModeEnabled"
+				class="cursor-pointer rounded-full border border-solid border-surface-5 bg-surface-4 px-3 py-1.5 text-sm font-semibold text-primary"
+				@click="openCartModal"
+			>
+				{{ formatMessage(messages.openCart) }}
+			</button>
+		</div>
+		<CartModal
+			v-if="cartFeatureEnabled"
+			ref="cartModalRef"
+			:instance-id="instance?.id ?? null"
+			:instance-name="instance?.name"
+			:instance-loader="instance?.loader"
+			:instance-game-version="instance?.game_version"
+		/>
 		<CreationFlowModal
 			v-if="isServerContext && projectType === 'modpack'"
 			ref="serverSetupModalRef"

@@ -154,6 +154,13 @@ impl DirectoryInfo {
         self.config_dir.join(INSTANCES_FOLDER_NAME)
     }
 
+    /// Get the directory where installed fork extensions (external plugins) live,
+    /// one subfolder per extension id.
+    #[inline]
+    pub fn extensions_dir(&self) -> PathBuf {
+        self.config_dir.join("extensions")
+    }
+
     /// Gets the logs dir for a given instance path
     #[inline]
     pub fn instance_logs_dir(&self, instance_path: &str) -> PathBuf {

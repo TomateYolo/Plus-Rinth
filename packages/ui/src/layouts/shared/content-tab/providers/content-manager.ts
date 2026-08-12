@@ -107,8 +107,35 @@ export interface ContentManagerContext {
 	// Table item mapping (link generation differs per platform)
 	mapToTableItem: (item: ContentItem) => ContentCardTableItem
 
+	// Locally recorded category history (optional — app-only). Falls back to item.project.categories
+	// when absent, since that field is not reliably populated once a project is installed.
+	getItemCategories?: (item: ContentItem) => string[] | undefined
+
+	// Manual, explicit refresh of category history for items that don't have a local entry yet
+	// (e.g. installed before this system existed, or added by drag & drop). Never runs automatically.
+	refreshItemCategories?: () => Promise<void>
+	refreshingItemCategories?: Ref<boolean>
+
+	// Cart indicator (optional — app-only), rendered next to the "Browse content" button
+	cartIndicator?:
+		| Ref<{ count: number; onClick: () => void } | null>
+		| ComputedRef<{ count: number; onClick: () => void } | null>
+
+	// User-defined custom categories (optional — app-only). A project can belong to several at once.
+	customCategories?:
+		| Ref<{ id: string; name: string }[]>
+		| ComputedRef<{ id: string; name: string }[]>
+	getItemCustomCategoryIds?: (item: ContentItem) => string[]
+	createCustomCategory?: (name: string) => Promise<void>
+	deleteCustomCategory?: (categoryId: string) => Promise<void>
+	setItemCustomCategories?: (item: ContentItem, categoryIds: string[]) => Promise<void>
+
 	// Filter persistence key — when set, selected filters are saved/restored via sessionStorage
 	filterPersistKey?: string
+
+	// Favorites (optional — app-only). Lets an already-installed mod be favorited from its row.
+	isItemFavorite?: (item: ContentItem) => boolean
+	toggleItemFavorite?: (item: ContentItem) => Promise<void>
 }
 
 export const [injectContentManager, provideContentManager] = createContext<ContentManagerContext>(

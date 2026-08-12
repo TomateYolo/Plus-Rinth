@@ -51,6 +51,49 @@ fn main() {
                     ),
             )
             .plugin(
+                "extensions",
+                InlinedPlugin::new()
+                    .commands(&[
+                        "extensions_list",
+                        "extensions_get_entry_path",
+                        "extensions_install_from_zip",
+                        "extensions_uninstall",
+                    ])
+                    .default_permission(
+                        DefaultPermissionRule::AllowAllCommands,
+                    ),
+            )
+            .plugin(
+                "favorites",
+                InlinedPlugin::new()
+                    .commands(&[
+                        "favorites_get_favorite_projects",
+                        "favorites_add_favorite_project",
+                        "favorites_remove_favorite_project",
+                        "favorites_get_favorite_folders",
+                        "favorites_create_favorite_folder",
+                        "favorites_delete_favorite_folder",
+                        "favorites_set_favorite_project_folder",
+                    ])
+                    .default_permission(
+                        DefaultPermissionRule::AllowAllCommands,
+                    ),
+            )
+            .plugin(
+                "custom-categories",
+                InlinedPlugin::new()
+                    .commands(&[
+                        "custom_categories_get",
+                        "custom_categories_create",
+                        "custom_categories_delete",
+                        "custom_categories_get_assignments",
+                        "custom_categories_set_project_categories",
+                    ])
+                    .default_permission(
+                        DefaultPermissionRule::AllowAllCommands,
+                    ),
+            )
+            .plugin(
                 "import",
                 InlinedPlugin::new()
                     .commands(&[
@@ -191,6 +234,8 @@ fn main() {
                         "instance_get_dependencies_as_content_items",
                         "instance_get_linked_modpack_info",
                         "instance_get_linked_modpack_content",
+                        "instance_get_content_category_history",
+                        "instance_upsert_content_category_history",
                         "instance_get_optimal_jre_key",
                         "instance_get_full_path",
                         "instance_get_mod_full_path",

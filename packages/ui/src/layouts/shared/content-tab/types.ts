@@ -5,7 +5,7 @@ import type { Option as OverflowMenuOption } from '#ui/components/base/OverflowM
 
 export type ContentCardProject = Pick<
 	Labrinth.Projects.v2.Project,
-	'id' | 'slug' | 'title' | 'icon_url'
+	'id' | 'slug' | 'title' | 'icon_url' | 'categories'
 >
 
 export type ContentCardVersion = Pick<Labrinth.Versions.v2.Version, 'id' | 'version_number'> & {
@@ -39,8 +39,11 @@ export interface ContentCardTableItem {
 	hasUpdate?: boolean
 	isClientOnly?: boolean
 	clientWarning?: ClientWarningType | null
+	environment?: string | null
 	hideSwitchVersion?: boolean
 	overflowOptions?: OverflowMenuOption[]
+	customCategoryNames?: string[]
+	otherOfficialCategoryLabels?: string[]
 }
 
 export type ContentCardTableSortColumn = 'project' | 'version'

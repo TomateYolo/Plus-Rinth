@@ -1,10 +1,10 @@
 #![allow(dead_code)]
 
 use crate::state::instances::{
-    ContentEntry, ContentRequirement, ContentSet, ContentSetRemoteRef,
-    ContentSetRemoteRefType, ContentSetStatus, ContentSetSyncProvider,
-    ContentSetSyncState, ContentSetSyncStatus, ContentSourceKind,
-    ContentUpdateCheck, InstanceFile,
+    ContentCategoryHistoryEntry, ContentEntry, ContentRequirement, ContentSet,
+    ContentSetRemoteRef, ContentSetRemoteRefType, ContentSetStatus,
+    ContentSetSyncProvider, ContentSetSyncState, ContentSetSyncStatus,
+    ContentSourceKind, ContentUpdateCheck, InstanceFile,
 };
 use crate::state::{ModLoader, ProjectType, ReleaseChannel};
 use chrono::{DateTime, TimeZone, Utc};
@@ -1004,6 +1004,93 @@ pub(crate) async fn upsert_content_update_check(
         update_version_id,
         checked_at,
     )
+    .execute(pool)
+    .await?;
+
+    Ok(())
+}
+
+#[derive(Debug, sqlx::FromRow)]
+pub(crate) struct ContentCategoryRow {
+    pub instance_id: String,
+    pub project_id: String,
+    pub categories: String,
+    pub version_number: Option<String>,
+    pub file_hash: Option<String>,
+    pub updated_at: i64,
+}
+
+impl TryFrom<ContentCategoryRow> for ContentCategoryHistoryEntry {
+    type Error = crate::Error;
+
+    fn try_from(row: ContentCategoryRow) -> crate::Result<Self> {
+        Ok(Self {
+            instance_id: row.instance_id,
+            project_id: row.project_id,
+            categories: serde_json::from_str(&row.categories)?,
+            version_number: row.version_number,
+            file_hash: row.file_hash,
+            updated_at: timestamp(row.updated_at),
+        })
+    }
+}
+
+pub(crate) async fn get_content_categories_for_instance<'e, E>(
+    instance_id: &str,
+    exec: E,
+) -> crate::Result<Vec<ContentCategoryHistoryEntry>>
+where
+    E: Executor<'e, Database = Sqlite>,
+{
+    let rows = sqlx::query_as::<_, ContentCategoryRow>(
+        "
+		SELECT *
+		FROM instance_content_categories
+		WHERE instance_id = ?
+		",
+    )
+    .bind(instance_id)
+    .fetch_all(exec)
+    .await?;
+
+    rows.into_iter().map(TryInto::try_into).collect()
+}
+
+pub(crate) async fn upsert_content_category(
+    instance_id: &str,
+    project_id: &str,
+    categories: &[String],
+    version_number: Option<&str>,
+    file_hash: Option<&str>,
+    pool: &SqlitePool,
+) -> crate::Result<()> {
+    let categories = serde_json::to_string(categories)?;
+    let updated_at = Utc::now().timestamp();
+
+    sqlx::query(
+        "
+		INSERT INTO instance_content_categories (
+			instance_id,
+			project_id,
+			categories,
+			version_number,
+			file_hash,
+			updated_at
+		)
+		VALUES (?, ?, ?, ?, ?, ?)
+		ON CONFLICT (instance_id, project_id) DO UPDATE SET
+			categories = excluded.categories,
+			version_number = excluded.version_number,
+			file_hash = excluded.file_hash,
+			updated_at = excluded.updated_at
+		",
+    )
+    .bind(instance_id)
+    .bind(project_id)
+    .bind(categories)
+    .bind(version_number)
+    .bind(file_hash)
+    .bind(updated_at)
     .execute(pool)
     .await?;
 

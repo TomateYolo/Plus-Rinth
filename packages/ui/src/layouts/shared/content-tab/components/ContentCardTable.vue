@@ -296,6 +296,9 @@ function handleSort(column: ContentCardTableSortColumn) {
 						hasSwitchVersionListener ? { switchVersion: () => emit('switchVersion', item.id) } : {}
 					"
 				>
+					<template #title-badges>
+						<slot name="itemTitleBadges" :item="item" :index="visibleRange.start + idx" />
+					</template>
 					<template #additionalButtonsLeft>
 						<slot name="itemButtonsLeft" :item="item" :index="visibleRange.start + idx" />
 					</template>
@@ -350,6 +353,9 @@ function handleSort(column: ContentCardTableSortColumn) {
 				@update="emit('update', item.id)"
 				@switch-version="emit('switchVersion', item.id)"
 			>
+				<template #title-badges>
+					<slot name="itemTitleBadges" :item="item" :index="index" />
+				</template>
 				<template #additionalButtonsLeft>
 					<slot name="itemButtonsLeft" :item="item" :index="index" />
 				</template>

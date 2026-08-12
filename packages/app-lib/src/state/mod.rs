@@ -37,6 +37,15 @@ pub mod minecraft_skins;
 mod cache;
 pub use self::cache::*;
 
+mod favorite_projects;
+pub use self::favorite_projects::*;
+
+mod instance_custom_categories;
+pub use self::instance_custom_categories::*;
+
+mod extensions;
+pub use self::extensions::*;
+
 mod friends;
 pub use self::friends::*;
 

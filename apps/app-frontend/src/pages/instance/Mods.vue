@@ -1,4 +1,12 @@
 <template>
+	<CartModal
+		v-if="cartEnabled"
+		ref="cartModalRef"
+		:instance-id="props.instance.id"
+		:instance-name="props.instance.name"
+		:instance-loader="props.instance.loader"
+		:instance-game-version="props.instance.game_version"
+	/>
 	<ReadyTransition :pending="loading">
 		<ContentPageLayout>
 			<template #modals>
@@ -107,10 +115,23 @@ import { openUrl } from '@tauri-apps/plugin-opener'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
+import CartModal from '@/components/ui/CartModal.vue'
 import ExportModal from '@/components/ui/ExportModal.vue'
 import ShareModalWrapper from '@/components/ui/modal/ShareModalWrapper.vue'
 import { trackEvent } from '@/helpers/analytics'
-import { get_project_versions, get_version, get_version_many } from '@/helpers/cache.js'
+import {
+	get_project_many,
+	get_project_versions,
+	get_version,
+	get_version_many,
+} from '@/helpers/cache.js'
+import {
+	create_custom_category,
+	delete_custom_category,
+	get_custom_categories,
+	get_custom_category_assignments,
+	set_project_custom_categories,
+} from '@/helpers/custom-categories'
 import {
 	instance_bulk_update_progress_listener,
 	instance_listener,
@@ -120,6 +141,7 @@ import { install_duplicate_instance, installJobInstanceId } from '@/helpers/inst
 import {
 	add_project_from_path,
 	edit,
+	get_content_category_history,
 	get_linked_modpack_content,
 	is_file_on_modrinth,
 	list,
@@ -128,12 +150,16 @@ import {
 	toggle_disable_project,
 	update_all,
 	update_managed_modrinth_version,
+	upsert_content_category_history,
 } from '@/helpers/instance'
 import { type InstanceContentData, loadInstanceContentData } from '@/helpers/instance-content'
 import { get as getSettings, set as setSettings } from '@/helpers/settings'
 import type { CacheBehaviour, GameInstance } from '@/helpers/types'
 import { highlightModInInstance } from '@/helpers/utils.js'
 import { injectContentInstall } from '@/providers/content-install'
+import { injectFavorites } from '@/providers/favorites'
+import { injectInstanceInstallQueue } from '@/providers/instance-install-queue'
+import { usePluginsStore } from '@/store/plugins'
 import { useTheming } from '@/store/state'
 import type { FeatureFlag } from '@/store/theme'
 
@@ -204,6 +230,73 @@ function hasPreloadedContent(contentData: InstanceContentData | null | undefined
 
 const loading = ref(!hasPreloadedContent(props.preloadedContent))
 const projects = ref<ContentItem[]>([])
+
+const pluginsStore = usePluginsStore()
+const favoritesEnabled = pluginsStore.isFeatureEnabled('favorites')
+const cartEnabled = pluginsStore.isFeatureEnabled('cart')
+const officialCategoriesEnabled = pluginsStore.isFeatureEnabled('official_categories')
+const customCategoriesEnabled = pluginsStore.isFeatureEnabled('custom_categories')
+
+const instanceInstallQueue = injectInstanceInstallQueue()
+const cartModalRef = ref<InstanceType<typeof CartModal>>()
+watch(
+	() => props.instance.id,
+	(id) => instanceInstallQueue.setInstance(id),
+	{ immediate: true },
+)
+
+const favorites = injectFavorites()
+
+function isItemFavorite(item: ContentItem): boolean {
+	const projectId = item.project?.id
+	return !!projectId && favorites.isFavorite(projectId)
+}
+
+// A plain project fetch's `categories` never includes the loader (unlike Browse's search
+// results, where it does) — the Favoris page filters by loader tag, so it must be added back in.
+function withLoaderTag(categories: string[]): string[] {
+	const loader = props.instance.loader
+	return loader && !categories.includes(loader) ? [...categories, loader] : categories
+}
+
+async function toggleItemFavorite(item: ContentItem) {
+	const project = item.project
+	if (!project?.id) return
+
+	if (favorites.isFavorite(project.id)) {
+		await favorites.toggleFavorite({ id: project.id })
+		return
+	}
+
+	// Mods installed before the category history system existed have no local entry yet —
+	// fetch their categories now instead of saving the favorite as "Non classé" forever.
+	let categories = getItemCategories(item)
+	if (!categories || categories.length === 0) {
+		const [fetched] = await get_project_many([project.id]).catch(() => [])
+		if (fetched?.categories) {
+			categories = fetched.categories
+			categoryHistory.value = new Map(categoryHistory.value).set(project.id, categories)
+			void upsert_content_category_history(props.instance.id, project.id, categories)
+		}
+	}
+
+	await favorites.toggleFavorite({
+		id: project.id,
+		slug: project.slug,
+		title: project.title ?? item.file_name,
+		icon_url: project.icon_url,
+		categories: withLoaderTag(categories ?? []),
+	})
+}
+
+const cartIndicator = computed(() =>
+	cartEnabled && instanceInstallQueue.queuedCount.value > 0
+		? {
+				count: instanceInstallQueue.queuedCount.value,
+				onClick: () => cartModalRef.value?.show(),
+			}
+		: null,
+)
 
 const installingBuffer = ref<ContentItem[]>([])
 const handledInstallRevision = ref(0)
@@ -1258,11 +1351,142 @@ function getOverflowOptions(item: ContentItem): OverflowMenuOption[] {
 	return options
 }
 
+const categoryHistory = ref<Map<string, string[]>>(new Map())
+
+async function loadCategoryHistory() {
+	const entries = await get_content_category_history(props.instance.id).catch(() => [])
+	const entriesByProjectId = new Map(entries.map((entry) => [entry.project_id, entry]))
+	categoryHistory.value = new Map(entries.map((entry) => [entry.project_id, entry.categories]))
+
+	// Resync version_number/file_hash for mods that have been updated since their last
+	// recorded entry — no need for a fresh API call since the category hasn't changed.
+	for (const item of projects.value) {
+		const projectId = item.project?.id
+		const versionNumber = item.version?.version_number
+		if (!projectId || !versionNumber) continue
+
+		const entry = entriesByProjectId.get(projectId)
+		if (entry && (entry.version_number !== versionNumber || entry.file_hash !== item.id)) {
+			void upsert_content_category_history(
+				props.instance.id,
+				projectId,
+				entry.categories,
+				versionNumber,
+				item.id,
+			).catch(() => {})
+		}
+	}
+}
+
+function getItemCategories(item: ContentItem): string[] | undefined {
+	const projectId = item.project?.id
+	if (!projectId) return item.project?.categories
+	return categoryHistory.value.get(projectId) ?? item.project?.categories
+}
+
+const refreshingItemCategories = ref(false)
+
+async function refreshItemCategories() {
+	if (refreshingItemCategories.value) return
+
+	refreshingItemCategories.value = true
+	try {
+		const missingProjectIds = Array.from(
+			new Set(
+				projects.value
+					.map((item) => item.project?.id)
+					.filter(
+						(projectId): projectId is string =>
+							!!projectId && !categoryHistory.value.has(projectId),
+					),
+			),
+		)
+
+		if (missingProjectIds.length > 0) {
+			const fetchedProjects = await get_project_many(missingProjectIds).catch(() => [])
+			await Promise.all(
+				fetchedProjects.map((project: { id: string; categories?: string[] }) =>
+					upsert_content_category_history(
+						props.instance.id,
+						project.id,
+						project.categories ?? [],
+					).catch(() => {}),
+				),
+			)
+			await loadCategoryHistory()
+		}
+
+		await syncFavoriteCategories()
+	} finally {
+		refreshingItemCategories.value = false
+	}
+}
+
+// Keeps already-favorited mods' stored categories in sync so they show up under the right
+// loader tab on the Favoris page, even if they were favorited before their categories were known.
+async function syncFavoriteCategories() {
+	if (!favoritesEnabled) return
+	await Promise.all(
+		projects.value.map(async (item) => {
+			const projectId = item.project?.id
+			if (!projectId || !favorites.isFavorite(projectId)) return
+			const categories = getItemCategories(item)
+			if (categories && categories.length > 0) {
+				await favorites.refreshFavoriteCategories(projectId, withLoaderTag(categories))
+			}
+		}),
+	)
+}
+
+const customCategories = ref<{ id: string; name: string }[]>([])
+const customCategoryAssignments = ref<Map<string, string[]>>(new Map())
+
+async function loadCustomCategories() {
+	const [categories, assignments] = await Promise.all([
+		get_custom_categories(props.instance.id).catch(() => []),
+		get_custom_category_assignments(props.instance.id).catch(() => []),
+	])
+	customCategories.value = categories
+
+	const nextAssignments = new Map<string, string[]>()
+	for (const assignment of assignments) {
+		const current = nextAssignments.get(assignment.project_id) ?? []
+		current.push(assignment.category_id)
+		nextAssignments.set(assignment.project_id, current)
+	}
+	customCategoryAssignments.value = nextAssignments
+}
+
+function getItemCustomCategoryIds(item: ContentItem): string[] {
+	const projectId = item.project?.id
+	if (!projectId) return []
+	return customCategoryAssignments.value.get(projectId) ?? []
+}
+
+async function createCustomCategory(name: string) {
+	await create_custom_category(props.instance.id, name)
+	await loadCustomCategories()
+}
+
+async function deleteCustomCategory(categoryId: string) {
+	await delete_custom_category(categoryId)
+	await loadCustomCategories()
+}
+
+async function setItemCustomCategories(item: ContentItem, categoryIds: string[]) {
+	const projectId = item.project?.id
+	if (!projectId) return
+	await set_project_custom_categories(props.instance.id, projectId, categoryIds)
+	await loadCustomCategories()
+}
+
 async function initProjects(cacheBehaviour?: CacheBehaviour) {
 	if (!props.instance) return
 
 	const contentData = await loadInstanceContentData(props.instance.id, cacheBehaviour, handleError)
 	applyContentData(contentData)
+	void loadCategoryHistory()
+	void loadCustomCategories()
 }
 
 function applyContentData(contentData: InstanceContentData) {
@@ -1411,6 +1635,17 @@ provideContentManager({
 	dismissContentHint,
 	shareItems: handleShareItems,
 	getItemId: getContentItemId,
+	getItemCategories: officialCategoriesEnabled ? getItemCategories : undefined,
+	refreshItemCategories: officialCategoriesEnabled ? refreshItemCategories : undefined,
+	refreshingItemCategories: officialCategoriesEnabled ? refreshingItemCategories : undefined,
+	cartIndicator,
+	customCategories: customCategoriesEnabled ? customCategories : undefined,
+	getItemCustomCategoryIds: customCategoriesEnabled ? getItemCustomCategoryIds : undefined,
+	createCustomCategory: customCategoriesEnabled ? createCustomCategory : undefined,
+	deleteCustomCategory: customCategoriesEnabled ? deleteCustomCategory : undefined,
+	setItemCustomCategories: customCategoriesEnabled ? setItemCustomCategories : undefined,
+	isItemFavorite: favoritesEnabled ? isItemFavorite : undefined,
+	toggleItemFavorite: favoritesEnabled ? toggleItemFavorite : undefined,
 	mapToTableItem: (item: ContentItem) => ({
 		id: getContentItemId(item),
 		project: item.project ?? {
@@ -1463,6 +1698,8 @@ function loadInitialContent() {
 	}
 
 	if (props.preloadedContent && applyContentData(props.preloadedContent)) {
+		void loadCategoryHistory()
+		void loadCustomCategories()
 		return Promise.resolve()
 	}
 

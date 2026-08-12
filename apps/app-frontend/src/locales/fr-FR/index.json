@@ -191,6 +191,9 @@
   "app.browse.add-to-an-instance": {
     "message": "Ajouter à une instance"
   },
+  "app.browse.add-to-favorites": {
+    "message": "Ajouter aux favoris"
+  },
   "app.browse.add-to-instance": {
     "message": "Ajouter à l'instance"
   },
@@ -206,6 +209,12 @@
   "app.browse.back-to-instance": {
     "message": "Retour à l'instance"
   },
+  "app.browse.cart-mode-toggle": {
+    "message": "Mode panier : {enabled, select, true {activé} other {désactivé}}"
+  },
+  "app.browse.cart-queued-count": {
+    "message": "Panier : {count, plural, one {# mod} other {# mods}} en attente"
+  },
   "app.browse.discover-content": {
     "message": "Découvrir du contenu"
   },
@@ -215,14 +224,59 @@
   "app.browse.hide-added-servers": {
     "message": "Masquer les serveurs déjà installés"
   },
+  "app.browse.open-cart": {
+    "message": "Ouvrir le panier"
+  },
   "app.browse.project-type.modpacks": {
     "message": "Modpacks"
+  },
+  "app.browse.remove-from-favorites": {
+    "message": "Retirer des favoris"
   },
   "app.browse.server-instance-content-warning": {
     "message": "Ajouter du contenu peut briser la comptabilité en rejoignant le serveur. Tout contenu en plus sera également perdu lorsque vous mettrez à jour le contenu de l'instance du serveur."
   },
   "app.browse.server.installing": {
     "message": "Installation en cours"
+  },
+  "app.cart-modal.all-categories-option": {
+    "message": "Toutes ({count})"
+  },
+  "app.cart-modal.all-favorites-option": {
+    "message": "Tous les favoris"
+  },
+  "app.cart-modal.choose-from-favorites": {
+    "message": "Choisir dans mes favoris ({count})"
+  },
+  "app.cart-modal.clear-cart": {
+    "message": "Vider le panier"
+  },
+  "app.cart-modal.empty-cart": {
+    "message": "Le panier est vide. Retourne sur la page \"Parcourir\" et active le mode panier pour ajouter des mods."
+  },
+  "app.cart-modal.filter-by-category": {
+    "message": "Filtrer par catégorie"
+  },
+  "app.cart-modal.folder-label": {
+    "message": "Dossier"
+  },
+  "app.cart-modal.header": {
+    "message": "Panier de mods"
+  },
+  "app.cart-modal.install-all": {
+    "message": "Tout installer ({count})"
+  },
+  "app.cart-modal.install-filtered": {
+    "message": "Installer \"{category}\" ({count})"
+  },
+  "app.cart-modal.no-compatible-favorites": {
+    "message": "Aucun favori compatible disponible à ajouter."
+  },
+  "app.cart-modal.no-mods-in-category": {
+    "message": "Aucun mod dans cette catégorie."
+  },
+  "app.cart-modal.uncategorized": {
+    "message": "Non classé"
   },
   "app.content-install.no-compatible-versions": {
     "message": "Aucune version disponible ne correspond à {compatibilityLabel}. Sélectionnez une version pour l'installer malgré tout. Les dépendances ne seront pas installées automatiquement."
@@ -247,6 +301,108 @@
   },
   "app.export-modal.version-number-placeholder": {
     "message": "1.0.0"
+  },
+  "app.favorites.add-favorites-button": {
+    "message": "Ajouter des favoris ({count})"
+  },
+  "app.favorites.add-to-cart": {
+    "message": "Ajouter au panier ({count})"
+  },
+  "app.favorites.add-to-this-folder-tooltip": {
+    "message": "Ajouter à ce dossier"
+  },
+  "app.favorites.all-categories-option": {
+    "message": "Toutes les catégories"
+  },
+  "app.favorites.all-favorites-already-in-folder": {
+    "message": "Tous tes favoris compatibles sont déjà dans ce dossier."
+  },
+  "app.favorites.all-favorites-option": {
+    "message": "Tous les favoris"
+  },
+  "app.favorites.all-folders": {
+    "message": "Tous les dossiers"
+  },
+  "app.favorites.auto-assign-active": {
+    "message": "Ajout automatique activé"
+  },
+  "app.favorites.auto-assign-banner": {
+    "message": "Les prochains favoris iront dans \"{name}\""
+  },
+  "app.favorites.auto-assign-inactive": {
+    "message": "Ajouter les prochains favoris"
+  },
+  "app.favorites.choose-instance": {
+    "message": "Choisir une instance"
+  },
+  "app.favorites.create-button": {
+    "message": "Créer"
+  },
+  "app.favorites.create-folder-button": {
+    "message": "Créer un dossier"
+  },
+  "app.favorites.delete-folder-tooltip": {
+    "message": "Supprimer le dossier"
+  },
+  "app.favorites.disable-button": {
+    "message": "Désactiver"
+  },
+  "app.favorites.disabled-message": {
+    "message": "Ce plugin est désactivé. Active-le depuis Plugins pour utiliser les favoris."
+  },
+  "app.favorites.discover-mods": {
+    "message": "Découvrir des mods"
+  },
+  "app.favorites.folder-mod-count": {
+    "message": "{count, plural, one {# mod} other {# mods}}"
+  },
+  "app.favorites.folders-toggle": {
+    "message": "Dossiers"
+  },
+  "app.favorites.from-label": {
+    "message": "Depuis"
+  },
+  "app.favorites.go-to-folder": {
+    "message": "Aller dans le dossier"
+  },
+  "app.favorites.my-favorites-toggle": {
+    "message": "Mes favoris"
+  },
+  "app.favorites.new-folder-inline-placeholder": {
+    "message": "Nouveau dossier..."
+  },
+  "app.favorites.new-folder-placeholder": {
+    "message": "Nom (ex: mods 2021 cool)"
+  },
+  "app.favorites.no-favorites-for-loader": {
+    "message": "Aucun favori pour ce loader. Ajoute des mods en favoris depuis Browse ou le panier (icône cœur)."
+  },
+  "app.favorites.no-favorites-in-folder": {
+    "message": "Aucun favori dans ce dossier pour l'instant."
+  },
+  "app.favorites.no-favorites-match-search": {
+    "message": "Aucun favori ne correspond à la recherche."
+  },
+  "app.favorites.no-folders-yet": {
+    "message": "Aucun dossier pour l'instant — crée ton premier dossier ci-dessus."
+  },
+  "app.favorites.remove-from-favorites-tooltip": {
+    "message": "Retirer des favoris"
+  },
+  "app.favorites.remove-from-folder-button": {
+    "message": "Retirer du dossier"
+  },
+  "app.favorites.return-to-my-favorites": {
+    "message": "Retour à mes favoris"
+  },
+  "app.favorites.search-favorite-placeholder": {
+    "message": "Rechercher un favori..."
+  },
+  "app.favorites.title": {
+    "message": "Favoris"
+  },
+  "app.favorites.uncategorized": {
+    "message": "Non classé"
   },
   "app.install.phase.downloading_content": {
     "message": "Téléchargement du contenu"
@@ -421,6 +577,96 @@
   },
   "app.modal.update-to-play.update-required-description": {
     "message": "Une mise à jour est requise pour jouer à {name}. Veuillez mettre à jour à la dernière version pour lancer le jeu."
+  },
+  "app.nav.favorites": {
+    "message": "Favoris"
+  },
+  "app.nav.plugins": {
+    "message": "Plugins"
+  },
+  "app.plugins.core.description": {
+    "message": "Favoris, panier de mods et catégories personnalisées pour organiser tes instances."
+  },
+  "app.plugins.core.name": {
+    "message": "Confort & Organisation"
+  },
+  "app.plugins.detail.back": {
+    "message": "Plugins"
+  },
+  "app.plugins.detail.features-heading": {
+    "message": "Fonctionnalités"
+  },
+  "app.plugins.detail.not-found": {
+    "message": "Plugin introuvable."
+  },
+  "app.plugins.feature.cart.description": {
+    "message": "Mets plusieurs mods en attente avant de tout installer d'un coup dans une instance."
+  },
+  "app.plugins.feature.cart.name": {
+    "message": "Panier de mods"
+  },
+  "app.plugins.feature.categories-group.description": {
+    "message": "Deux façons différentes de ranger tes mods par catégorie."
+  },
+  "app.plugins.feature.categories-group.name": {
+    "message": "Catégories"
+  },
+  "app.plugins.feature.custom-categories.description": {
+    "message": "Crée tes propres catégories personnalisées (ex: opti, boss) pour ranger tes mods comme tu veux — fonctionnalité avancée."
+  },
+  "app.plugins.feature.custom-categories.name": {
+    "message": "Mes catégories"
+  },
+  "app.plugins.feature.favorite-folders.description": {
+    "message": "Range tes favoris dans des dossiers personnalisés (ex: \"mods préférés de 2021\") — fonctionnalité avancée."
+  },
+  "app.plugins.feature.favorite-folders.name": {
+    "message": "Dossiers de favoris"
+  },
+  "app.plugins.feature.favorites.description": {
+    "message": "Mets des mods en favori (cœur) depuis Browse ou une instance, retrouve-les dans une page dédiée."
+  },
+  "app.plugins.feature.favorites.name": {
+    "message": "Favoris"
+  },
+  "app.plugins.feature.official-categories.description": {
+    "message": "Regroupe automatiquement tes mods par catégorie officielle Modrinth (Optimisation, Décoration, Librairies...)."
+  },
+  "app.plugins.feature.official-categories.name": {
+    "message": "Vue catégories"
+  },
+  "app.plugins.list.add-plugin-button": {
+    "message": "Ajouter un plugin"
+  },
+  "app.plugins.list.add-plugin-coming-soon": {
+    "message": "Bientôt disponible ! Tu pourras bientôt ajouter tes propres plugins ici."
+  },
+  "app.plugins.list.add-plugin-error": {
+    "message": "Échec de l'installation du plugin : {error}"
+  },
+  "app.plugins.list.add-plugin-hint": {
+    "message": "Choisis un fichier .zip de plugin — il doit contenir un manifest.json à sa racine."
+  },
+  "app.plugins.list.description": {
+    "message": "Active ou désactive les fonctionnalités ajoutées à ce fork."
+  },
+  "app.plugins.list.github-link": {
+    "message": "Voir sur GitHub"
+  },
+  "app.plugins.list.installed-heading": {
+    "message": "Plugins installés"
+  },
+  "app.plugins.list.load-error": {
+    "message": "Échec du chargement : {error}"
+  },
+  "app.plugins.list.title": {
+    "message": "Plugins"
+  },
+  "app.plugins.list.uninstall-tooltip": {
+    "message": "Désinstaller le plugin"
+  },
+  "app.plugins.list.version": {
+    "message": "v{version}"
   },
   "app.project.install-button.already-installed": {
     "message": "Ce projet a déjà été installé"
@@ -664,6 +910,114 @@
   },
   "app.world.world-item.offline": {
     "message": "Hors ligne"
+  },
+  "content.page-layout.category-label.adventure": {
+    "message": "Aventure"
+  },
+  "content.page-layout.category-label.cursed": {
+    "message": "Fun / Cursed"
+  },
+  "content.page-layout.category-label.decoration": {
+    "message": "Décoration"
+  },
+  "content.page-layout.category-label.economy": {
+    "message": "Économie"
+  },
+  "content.page-layout.category-label.equipment": {
+    "message": "Équipement"
+  },
+  "content.page-layout.category-label.food": {
+    "message": "Nourriture"
+  },
+  "content.page-layout.category-label.game-mechanics": {
+    "message": "Mécaniques de jeu"
+  },
+  "content.page-layout.category-label.library": {
+    "message": "Librairies (dépendances)"
+  },
+  "content.page-layout.category-label.magic": {
+    "message": "Magie"
+  },
+  "content.page-layout.category-label.management": {
+    "message": "Gestion"
+  },
+  "content.page-layout.category-label.minigame": {
+    "message": "Mini-jeux"
+  },
+  "content.page-layout.category-label.mobs": {
+    "message": "Mobs / Boss"
+  },
+  "content.page-layout.category-label.optimization": {
+    "message": "Optimisation"
+  },
+  "content.page-layout.category-label.social": {
+    "message": "Social"
+  },
+  "content.page-layout.category-label.storage": {
+    "message": "Stockage"
+  },
+  "content.page-layout.category-label.technology": {
+    "message": "Technologie"
+  },
+  "content.page-layout.category-label.transportation": {
+    "message": "Transport"
+  },
+  "content.page-layout.category-label.utility": {
+    "message": "Utilitaire"
+  },
+  "content.page-layout.category-label.worldgen": {
+    "message": "Monde / Structures"
+  },
+  "content.page-layout.category-view.all-categories": {
+    "message": "Toutes les catégories"
+  },
+  "content.page-layout.category-view.environment.both": {
+    "message": "Client & Serveur"
+  },
+  "content.page-layout.category-view.environment.client": {
+    "message": "Client"
+  },
+  "content.page-layout.category-view.toggle": {
+    "message": "Vue par catégorie"
+  },
+  "content.page-layout.category-view.uncategorized": {
+    "message": "Non classé"
+  },
+  "content.page-layout.custom-categories.check-mods-to-file": {
+    "message": "Coche les mods à ranger dans \"{name}\" :"
+  },
+  "content.page-layout.custom-categories.create-button": {
+    "message": "Créer"
+  },
+  "content.page-layout.custom-categories.create-heading": {
+    "message": "Créer une catégorie"
+  },
+  "content.page-layout.custom-categories.delete-tooltip": {
+    "message": "Supprimer la catégorie"
+  },
+  "content.page-layout.custom-categories.empty-description": {
+    "message": "Crée ta première catégorie ci-dessus pour commencer à ranger tes mods."
+  },
+  "content.page-layout.custom-categories.empty-heading": {
+    "message": "Aucune catégorie personnalisée"
+  },
+  "content.page-layout.custom-categories.empty-members": {
+    "message": "Aucun mod pour l'instant — clique sur \"Modifier\" pour en ajouter."
+  },
+  "content.page-layout.custom-categories.members-heading": {
+    "message": "Dans \"{name}\" ({count})"
+  },
+  "content.page-layout.custom-categories.name-placeholder": {
+    "message": "Ex: Mods pour les amis"
+  },
+  "content.page-layout.custom-categories.search-mod-placeholder": {
+    "message": "Rechercher un mod..."
+  },
+  "content.page-layout.custom-categories.toggle": {
+    "message": "Mes catégories"
+  },
+  "content.page-layout.normal-view": {
+    "message": "Vue normale"
   },
   "friends.action.add-friend": {
     "message": "Ajouter un ami"

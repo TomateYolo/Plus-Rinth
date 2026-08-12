@@ -212,6 +212,9 @@
   "app.browse.add-to-an-instance": {
     "message": "Add to an instance"
   },
+  "app.browse.add-to-favorites": {
+    "message": "Add to favorites"
+  },
   "app.browse.add-to-instance": {
     "message": "Add to instance"
   },
@@ -227,6 +230,12 @@
   "app.browse.back-to-instance": {
     "message": "Back to instance"
   },
+  "app.browse.cart-mode-toggle": {
+    "message": "Cart mode: {enabled, select, true {on} other {off}}"
+  },
+  "app.browse.cart-queued-count": {
+    "message": "Cart: {count, plural, one {# mod} other {# mods}} queued"
+  },
   "app.browse.discover-content": {
     "message": "Discover content"
   },
@@ -236,14 +245,59 @@
   "app.browse.hide-added-servers": {
     "message": "Hide servers already added"
   },
+  "app.browse.open-cart": {
+    "message": "Open cart"
+  },
   "app.browse.project-type.modpacks": {
     "message": "Modpacks"
+  },
+  "app.browse.remove-from-favorites": {
+    "message": "Remove from favorites"
   },
   "app.browse.server-instance-content-warning": {
     "message": "Adding content can break compatibility when joining the server. Any added content will also be lost when you update the server instance content."
   },
   "app.browse.server.installing": {
     "message": "Installing"
+  },
+  "app.cart-modal.all-categories-option": {
+    "message": "All ({count})"
+  },
+  "app.cart-modal.all-favorites-option": {
+    "message": "All favorites"
+  },
+  "app.cart-modal.choose-from-favorites": {
+    "message": "Choose from my favorites ({count})"
+  },
+  "app.cart-modal.clear-cart": {
+    "message": "Clear cart"
+  },
+  "app.cart-modal.empty-cart": {
+    "message": "The cart is empty. Go back to the \"Browse\" page and turn on cart mode to add mods."
+  },
+  "app.cart-modal.filter-by-category": {
+    "message": "Filter by category"
+  },
+  "app.cart-modal.folder-label": {
+    "message": "Folder"
+  },
+  "app.cart-modal.header": {
+    "message": "Mod cart"
+  },
+  "app.cart-modal.install-all": {
+    "message": "Install all ({count})"
+  },
+  "app.cart-modal.install-filtered": {
+    "message": "Install \"{category}\" ({count})"
+  },
+  "app.cart-modal.no-compatible-favorites": {
+    "message": "No compatible favorites available to add."
+  },
+  "app.cart-modal.no-mods-in-category": {
+    "message": "No mods in this category."
+  },
+  "app.cart-modal.uncategorized": {
+    "message": "Uncategorized"
   },
   "app.content-install.no-compatible-versions": {
     "message": "No available versions match {compatibilityLabel}. Select a version to install anyway. Dependencies will not be installed automatically."
@@ -268,6 +322,108 @@
   },
   "app.export-modal.version-number-placeholder": {
     "message": "1.0.0"
+  },
+  "app.favorites.add-favorites-button": {
+    "message": "Add favorites ({count})"
+  },
+  "app.favorites.add-to-cart": {
+    "message": "Add to cart ({count})"
+  },
+  "app.favorites.add-to-this-folder-tooltip": {
+    "message": "Add to this folder"
+  },
+  "app.favorites.all-categories-option": {
+    "message": "All categories"
+  },
+  "app.favorites.all-favorites-already-in-folder": {
+    "message": "All your compatible favorites are already in this folder."
+  },
+  "app.favorites.all-favorites-option": {
+    "message": "All favorites"
+  },
+  "app.favorites.all-folders": {
+    "message": "All folders"
+  },
+  "app.favorites.auto-assign-active": {
+    "message": "Auto-add turned on"
+  },
+  "app.favorites.auto-assign-banner": {
+    "message": "Upcoming favorites will go into \"{name}\""
+  },
+  "app.favorites.auto-assign-inactive": {
+    "message": "Add upcoming favorites"
+  },
+  "app.favorites.choose-instance": {
+    "message": "Choose an instance"
+  },
+  "app.favorites.create-button": {
+    "message": "Create"
+  },
+  "app.favorites.create-folder-button": {
+    "message": "Create a folder"
+  },
+  "app.favorites.delete-folder-tooltip": {
+    "message": "Delete folder"
+  },
+  "app.favorites.disable-button": {
+    "message": "Disable"
+  },
+  "app.favorites.disabled-message": {
+    "message": "This plugin is disabled. Enable it from Plugins to use favorites."
+  },
+  "app.favorites.discover-mods": {
+    "message": "Discover mods"
+  },
+  "app.favorites.folder-mod-count": {
+    "message": "{count, plural, one {# mod} other {# mods}}"
+  },
+  "app.favorites.folders-toggle": {
+    "message": "Folders"
+  },
+  "app.favorites.from-label": {
+    "message": "From"
+  },
+  "app.favorites.go-to-folder": {
+    "message": "Go to folder"
+  },
+  "app.favorites.my-favorites-toggle": {
+    "message": "My favorites"
+  },
+  "app.favorites.new-folder-inline-placeholder": {
+    "message": "New folder..."
+  },
+  "app.favorites.new-folder-placeholder": {
+    "message": "Name (e.g. cool 2021 mods)"
+  },
+  "app.favorites.no-favorites-for-loader": {
+    "message": "No favorites for this loader. Favorite mods from Browse or the cart (heart icon)."
+  },
+  "app.favorites.no-favorites-in-folder": {
+    "message": "No favorites in this folder yet."
+  },
+  "app.favorites.no-favorites-match-search": {
+    "message": "No favorites match the search."
+  },
+  "app.favorites.no-folders-yet": {
+    "message": "No folders yet — create your first one above."
+  },
+  "app.favorites.remove-from-favorites-tooltip": {
+    "message": "Remove from favorites"
+  },
+  "app.favorites.remove-from-folder-button": {
+    "message": "Remove from folder"
+  },
+  "app.favorites.return-to-my-favorites": {
+    "message": "Back to my favorites"
+  },
+  "app.favorites.search-favorite-placeholder": {
+    "message": "Search a favorite..."
+  },
+  "app.favorites.title": {
+    "message": "Favorites"
+  },
+  "app.favorites.uncategorized": {
+    "message": "Uncategorized"
   },
   "app.install.phase.downloading_content": {
     "message": "Downloading content"
@@ -469,6 +625,93 @@
   },
   "app.modal.update-to-play.update-required-description": {
     "message": "An update is required to play {name}. Please update to the latest version to launch the game."
+  },
+  "app.nav.favorites": {
+    "message": "Favorites"
+  },
+  "app.nav.plugins": {
+    "message": "Plugins"
+  },
+  "app.plugins.core.description": {
+    "message": "Favorites, mod cart, and custom categories to organize your instances."
+  },
+  "app.plugins.core.name": {
+    "message": "Convenience & Organization"
+  },
+  "app.plugins.detail.back": {
+    "message": "Plugins"
+  },
+  "app.plugins.detail.features-heading": {
+    "message": "Features"
+  },
+  "app.plugins.detail.not-found": {
+    "message": "Plugin not found."
+  },
+  "app.plugins.feature.cart.description": {
+    "message": "Queue up several mods before installing them all at once into an instance."
+  },
+  "app.plugins.feature.cart.name": {
+    "message": "Mod cart"
+  },
+  "app.plugins.feature.categories-group.description": {
+    "message": "Two different ways to file your mods by category."
+  },
+  "app.plugins.feature.categories-group.name": {
+    "message": "Categories"
+  },
+  "app.plugins.feature.custom-categories.description": {
+    "message": "Create your own custom categories (e.g. opti, boss) to file your mods however you want — advanced feature."
+  },
+  "app.plugins.feature.custom-categories.name": {
+    "message": "My categories"
+  },
+  "app.plugins.feature.favorite-folders.description": {
+    "message": "File your favorites into custom folders (e.g. \"favorite mods of 2021\") — advanced feature."
+  },
+  "app.plugins.feature.favorite-folders.name": {
+    "message": "Favorite folders"
+  },
+  "app.plugins.feature.favorites.description": {
+    "message": "Favorite a mod (heart) from Browse or an instance, find it again on a dedicated page."
+  },
+  "app.plugins.feature.favorites.name": {
+    "message": "Favorites"
+  },
+  "app.plugins.feature.official-categories.description": {
+    "message": "Automatically groups your mods by official Modrinth category (Optimization, Decoration, Libraries...)."
+  },
+  "app.plugins.feature.official-categories.name": {
+    "message": "Category view"
+  },
+  "app.plugins.list.add-plugin-button": {
+    "message": "Add a plugin"
+  },
+  "app.plugins.list.add-plugin-error": {
+    "message": "Failed to install plugin: {error}"
+  },
+  "app.plugins.list.add-plugin-hint": {
+    "message": "Choose a plugin .zip file — it must contain a manifest.json at its root."
+  },
+  "app.plugins.list.description": {
+    "message": "Enable or disable the features added to this fork."
+  },
+  "app.plugins.list.github-link": {
+    "message": "View on GitHub"
+  },
+  "app.plugins.list.installed-heading": {
+    "message": "Installed plugins"
+  },
+  "app.plugins.list.load-error": {
+    "message": "Failed to load: {error}"
+  },
+  "app.plugins.list.title": {
+    "message": "Plugins"
+  },
+  "app.plugins.list.uninstall-tooltip": {
+    "message": "Uninstall plugin"
+  },
+  "app.plugins.list.version": {
+    "message": "v{version}"
   },
   "app.project.install-button.already-installed": {
     "message": "This project is already installed"

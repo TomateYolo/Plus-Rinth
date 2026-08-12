@@ -1,5 +1,8 @@
 #![allow(dead_code)]
 
+mod content_category;
+pub use self::content_category::*;
+
 mod content_entry;
 pub use self::content_entry::*;
 
