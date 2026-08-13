@@ -1,17 +1,19 @@
-# ![Modrinth Monorepo Cover](/.github/assets/monorepo_cover.png)
+# Plus-Rinth
 
-![Issues](https://img.shields.io/github/issues-raw/Modrinth/code?color=c78aff&label=issues&style=for-the-badge)
-![Pull Requests](https://img.shields.io/github/issues-pr-raw/Modrinth/code?color=c78aff&label=PRs&style=for-the-badge)
-![Contributors](https://img.shields.io/github/contributors/Modrinth/code?color=c78aff&label=contributors&style=for-the-badge)
-![Lines of Code](https://img.shields.io/endpoint?url=https://loctopus.creeperkatze.dev/github/modrinth/code/badge?style=flat&logoColor=white&color=c78aff&style=for-the-badge)
-![Commit Activity](https://img.shields.io/github/commit-activity/m/Modrinth/code?color=c78aff&label=commits&style=for-the-badge)
-![Last Commit](https://img.shields.io/github/last-commit/Modrinth/code?color=c78aff&label=last%20commit&style=for-the-badge)
+![Issues](https://img.shields.io/github/issues-raw/TomateYolo/Plus-Rinth?color=8e32f3&label=issues&style=for-the-badge)
+![Pull Requests](https://img.shields.io/github/issues-pr-raw/TomateYolo/Plus-Rinth?color=8e32f3&label=PRs&style=for-the-badge)
+![Last Commit](https://img.shields.io/github/last-commit/TomateYolo/Plus-Rinth?color=8e32f3&label=last%20commit&style=for-the-badge)
 
-## Modrinth Monorepo
+Plus-Rinth is a personal fork of Modrinth App, but with my own ideas!!! Just a few extra features: Favorites, Categories, Cart, and Plugins!!! If you want, create your own plugin and share it with your friends or on Reddit... (still in development, it's a BETA) :( Share it if you want!
 
-Welcome to the Modrinth Monorepo, the primary codebase for the Modrinth web interface and app. It contains ![Lines of Code](https://img.shields.io/endpoint?url=https://loctopus.creeperkatze.dev/github/modrinth/code/badge%3Fformat%3Dhuman&logoColor=white&color=black&label=) lines of code and has ![Contributors](https://img.shields.io/github/contributors/Modrinth/code?color=black&label=) contributors!
+This is **not** an official Modrinth project. It's a fork built on top of the open-source [Modrinth App](https://modrinth.com/app) codebase — see [AI Disclosure](#ai-disclosure) and [`COPYING.md`](COPYING.md) below.
 
-If you're not a developer and you've stumbled upon this repository, you can access the web interface on the [Modrinth website](https://modrinth.com) and download the latest release of the app [here](https://modrinth.com/app).
+## What's different from Modrinth App
+
+- **Favorites** — mark projects/mods as favorites, organize them into folders
+- **Cart** — queue up multiple mods and install them together
+- **Custom categories** — tag your instance's content with your own categories
+- **Plugins** — a dynamic plugin loader so anyone can extend the app without recompiling it; see [`PLUGINS.md`](PLUGINS.md)
 
 ## Development
 
@@ -33,6 +35,10 @@ If you discover a security vulnerability within our codebase, please follow our 
 ## Support
 
 If you need help with the Modrinth web interface or app, please visit our [support page](https://support.modrinth.com). For general inquiries, you can also join our [Discord server](https://discord.modrinth.com).
+
+## AI Disclosure
+
+Plus-Rinth's fork-specific features (Favorites, Cart, Custom Categories, the Plugins system) were built with substantial help from Claude (Anthropic), an AI coding assistant. This app's logo was also drawn by hand, then refined with the help of Canva's AI image tools.
 
 ## License
 

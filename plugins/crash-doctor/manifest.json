@@ -1,0 +1,7 @@
+{
+	"id": "crash-doctor",
+	"name": "Crash Doctor",
+	"description": "Analyse les logs d'une instance pour repérer le mod probablement responsable d'un crash.",
+	"version": "1.0.0",
+	"entry": "index.js"
+}

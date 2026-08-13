@@ -1,3 +1,4 @@
+import type { ContentItem } from '@modrinth/ui'
 import { convertFileSrc } from '@tauri-apps/api/core'
 import { defineStore } from 'pinia'
 import * as vue from 'vue'
@@ -10,7 +11,16 @@ import {
 	list_extensions,
 	uninstall_extension,
 } from '@/helpers/extensions'
+import { get_content_items, list as list_instances } from '@/helpers/instance'
+import { get_logs, get_output_by_filename } from '@/helpers/logs.js'
+import type { GameInstance } from '@/helpers/types'
 import router from '@/routes'
+
+export interface ExtensionLogEntry {
+	filename: string
+	log_type: string
+	output?: string | null
+}
 
 export interface ExtensionNavEntry {
 	extensionId: string
@@ -30,6 +40,16 @@ export interface ExtensionApi {
 	// dynamically loaded module has no bundler to resolve bare specifiers like "vue" for it.
 	vue: typeof vue
 	registerPage(options: RegisterPageOptions): void
+	// Read-only instance/log access, for extensions like crash analyzers. No write access is
+	// exposed here — extensions cannot modify instances, launch the game, or delete logs.
+	instances: {
+		list(): Promise<GameInstance[]>
+		getContentItems(instanceId: string): Promise<ContentItem[]>
+	}
+	logs: {
+		list(instanceId: string): Promise<ExtensionLogEntry[]>
+		getOutput(instanceId: string, logType: string, filename: string): Promise<string>
+	}
 }
 
 export interface LoadedExtension {
@@ -95,6 +115,15 @@ export const useExtensionsStore = defineStore('extensions', {
 							path: options.path,
 							navLabel: options.navLabel,
 						})
+					},
+					instances: {
+						list: () => list_instances(),
+						getContentItems: (instanceId) => get_content_items(instanceId),
+					},
+					logs: {
+						list: (instanceId) => get_logs(instanceId, false),
+						getOutput: (instanceId, logType, filename) =>
+							get_output_by_filename(instanceId, logType, filename),
 					},
 				}
 
